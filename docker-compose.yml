@@ -1,0 +1,39 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:15
+    container_name: devops_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: devopsdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+
+  backend:
+    build: ./backend
+    container_name: devops_backend
+    depends_on:
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: devopsdb
+    volumes:
+      - ./backend:/app  # <-- local folder mounted
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: devops_frontend
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app  # <-- local folder mounted
+    ports:
+      - "3000:3000"
+volumes:
+  pgdata:
